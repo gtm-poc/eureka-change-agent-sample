@@ -3,6 +3,11 @@ plugins {
     id 'org.gretty' version '3.1.0'
 }
 
+// Add stub postRelease task that nebula.netflixoss expects
+tasks.register('postRelease') {
+    description = 'Stub task for nebula-release plugin compatibility'
+}
+
 idea {
     project {
         languageLevel = '1.8'
