@@ -69,3 +69,9 @@ subprojects {
         }
     }
 }
+
+// Define postRelease task to satisfy nebula.netflixoss plugin requirement
+task postRelease {
+    description = 'Placeholder task for nebula.netflixoss plugin'
+    group = 'release'
+}
