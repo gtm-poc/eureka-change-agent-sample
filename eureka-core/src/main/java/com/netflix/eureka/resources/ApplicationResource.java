@@ -31,6 +31,7 @@ import com.netflix.appinfo.DataCenterInfo;
 import com.netflix.appinfo.EurekaAccept;
 import com.netflix.appinfo.InstanceInfo;
 import com.netflix.appinfo.UniqueIdentifier;
+import com.netflix.discovery.shared.Application;
 import com.netflix.eureka.EurekaServerConfig;
 import com.netflix.eureka.registry.PeerAwareInstanceRegistry;
 import com.netflix.eureka.Version;
@@ -128,6 +129,56 @@ public class ApplicationResource {
     @Path("{id}")
     public InstanceResource getInstanceInfo(@PathParam("id") String id) {
         return new InstanceResource(this, id, serverConfig, registry);
+    }
+
+    /**
+     * Gets instance counts grouped by status for this application.
+     *
+     * @return JSON response containing counts for each status (UP, DOWN, STARTING, OUT_OF_SERVICE, UNKNOWN) and total
+     */
+    @GET
+    @Path("instance-counts")
+    @Produces("application/json")
+    public Response getInstanceCounts() {
+        Application application = registry.getApplication(appName);
+        
+        if (application == null) {
+            return Response.status(Status.NOT_FOUND).build();
+        }
+
+        int upCount = 0;
+        int downCount = 0;
+        int startingCount = 0;
+        int outOfServiceCount = 0;
+        int unknownCount = 0;
+
+        for (InstanceInfo instance : application.getInstances()) {
+            InstanceInfo.InstanceStatus status = instance.getStatus();
+            switch (status) {
+                case UP:
+                    upCount++;
+                    break;
+                case DOWN:
+                    downCount++;
+                    break;
+                case STARTING:
+                    startingCount++;
+                    break;
+                case OUT_OF_SERVICE:
+                    outOfServiceCount++;
+                    break;
+                case UNKNOWN:
+                    unknownCount++;
+                    break;
+            }
+        }
+
+        int total = upCount + downCount + startingCount + outOfServiceCount + unknownCount;
+        InstanceCountsResponse response = new InstanceCountsResponse(
+            upCount, downCount, startingCount, outOfServiceCount, unknownCount, total
+        );
+
+        return Response.ok(response).build();
     }
 
     /**
