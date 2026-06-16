@@ -39,8 +39,12 @@ import com.netflix.eureka.registry.ResponseCache;
 import com.netflix.eureka.registry.Key.KeyType;
 import com.netflix.eureka.registry.Key;
 import com.netflix.eureka.util.EurekaMonitors;
+import com.netflix.discovery.shared.Application;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * A <em>jersey</em> resource that handles request related to a particular
@@ -116,6 +120,42 @@ public class ApplicationResource {
             logger.debug("Not Found: {}", appName);
             return Response.status(Status.NOT_FOUND).build();
         }
+    }
+
+    /**
+     * Gets instance counts grouped by InstanceStatus for this application.
+     *
+     * @return response containing instance counts by status and total count, or 404 if application not found.
+     */
+    @GET
+    @Path("instance-counts")
+    @Produces({"application/json"})
+    public Response getInstanceCounts() {
+        if (!registry.shouldAllowAccess(false)) {
+            return Response.status(Status.FORBIDDEN).build();
+        }
+
+        EurekaMonitors.GET_APPLICATION.increment();
+
+        Application application = registry.getApplication(appName);
+        if (application == null) {
+            logger.debug("Application not found: {}", appName);
+            return Response.status(Status.NOT_FOUND).build();
+        }
+
+        Map<InstanceInfo.InstanceStatus, Integer> counts = new HashMap<>();
+        for (InstanceInfo.InstanceStatus status : InstanceInfo.InstanceStatus.values()) {
+            counts.put(status, 0);
+        }
+
+        for (InstanceInfo instanceInfo : application.getInstances()) {
+            InstanceInfo.InstanceStatus status = instanceInfo.getStatus();
+            counts.put(status, counts.get(status) + 1);
+        }
+
+        InstanceCountsResponse response = new InstanceCountsResponse(counts);
+        logger.debug("Instance counts for {}: total={}", appName, response.getTotal());
+        return Response.ok(response).build();
     }
 
     /**
