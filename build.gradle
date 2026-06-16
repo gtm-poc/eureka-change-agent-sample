@@ -17,6 +17,12 @@ if (JavaVersion.current().isJava8Compatible()) {
     }
 }
 
+// Create stub postRelease task to satisfy nebula plugin dependencies
+tasks.register('postRelease') {
+    description = 'Stub task for nebula plugin compatibility'
+    group = 'release'
+}
+
 allprojects {
     ext {
         githubProjectName = 'eureka'
