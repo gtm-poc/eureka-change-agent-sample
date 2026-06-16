@@ -3,6 +3,13 @@ plugins {
     id 'org.gretty' version '3.1.0'
 }
 
+// Create postRelease task as no-op if it doesn't exist
+// This is needed when git repo is not initialized and nebula-release doesn't create it
+tasks.register('postRelease') {
+    group = 'release'
+    description = 'Placeholder task for postRelease when nebula-release is not available'
+}
+
 idea {
     project {
         languageLevel = '1.8'
