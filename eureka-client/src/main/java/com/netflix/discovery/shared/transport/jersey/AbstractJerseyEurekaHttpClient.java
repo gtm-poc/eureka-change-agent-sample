@@ -189,7 +189,9 @@ public abstract class AbstractJerseyEurekaHttpClient implements EurekaHttpClient
             WebResource webResource = jerseyClient.resource(serviceUrl).path(urlPath);
             if (regions != null && regions.length > 0) {
                 regionsParamValue = StringUtil.join(regions);
-                webResource = webResource.queryParam("regions", regionsParamValue);
+                if (regionsParamValue != null) {
+                    webResource = webResource.queryParam("regions", regionsParamValue);
+                }
             }
             Builder requestBuilder = webResource.getRequestBuilder();
             addExtraHeaders(requestBuilder);

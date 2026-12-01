@@ -22,7 +22,8 @@ public final class StringUtil {
     }
 
     /**
-     * Join all values separating them with a comma.
+     * Join all non-null, non-blank values separating them with a comma.
+     * Returns {@code null} if no usable values remain.
      */
     public static String join(String... values) {
         if (values == null || values.length == 0) {
@@ -30,8 +31,13 @@ public final class StringUtil {
         }
         StringBuilder sb = new StringBuilder();
         for (String value : values) {
-            sb.append(',').append(value);
+            if (value != null && !value.trim().isEmpty()) {
+                if (sb.length() > 0) {
+                    sb.append(',');
+                }
+                sb.append(value);
+            }
         }
-        return sb.substring(1);
+        return sb.length() == 0 ? null : sb.toString();
     }
 }
