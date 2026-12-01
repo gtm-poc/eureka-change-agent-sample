@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -278,6 +279,24 @@ public final class EurekaEntityFunctions {
             count += application.getInstances().size();
         }
         return count;
+    }
+
+    public static Map<InstanceInfo.InstanceStatus, Integer> countInstancesByStatus(Applications applications) {
+        Map<InstanceInfo.InstanceStatus, Integer> result = new EnumMap<>(InstanceInfo.InstanceStatus.class);
+        for (InstanceInfo.InstanceStatus status : InstanceInfo.InstanceStatus.values()) {
+            result.put(status, 0);
+        }
+        if (applications != null && applications.getRegisteredApplications() != null) {
+            for (Application application : applications.getRegisteredApplications()) {
+                for (InstanceInfo instance : application.getInstances()) {
+                    InstanceInfo.InstanceStatus status = instance.getStatus();
+                    if (status != null) {
+                        result.put(status, result.get(status) + 1);
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     public static Comparator<InstanceInfo> comparatorByAppNameAndId() {
